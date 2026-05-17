@@ -67,7 +67,7 @@ async function fetchProductsBySKUs(siteName, skus) {
             map[sku] = {
               id: product.id,
               variationId: variation.id,
-              currentQty: variation.stock_quantity,
+              currentStatus: variation.stock_status,
               type: 'variation',
             };
           }
@@ -75,7 +75,7 @@ async function fetchProductsBySKUs(siteName, skus) {
           map[sku] = {
             id: product.id,
             variationId: null,
-            currentQty: product.stock_quantity,
+            currentStatus: product.stock_status,
             type: 'simple',
           };
         }
@@ -108,10 +108,8 @@ async function batchUpdateStock(siteName, updates) {
     const payload = {
       update: chunk.map((u) => ({
         id: u.productId,
-        stock_quantity: u.newQty,
-        manage_stock: true,
-        backorders: 'no',
-        stock_status: u.newQty > 0 ? 'instock' : 'outofstock',
+        manage_stock: false,
+        stock_status: u.newStatus,
       })),
     };
 
@@ -141,10 +139,8 @@ async function batchUpdateStock(siteName, updates) {
       const payload = {
         update: chunk.map((u) => ({
           id: u.variationId,
-          stock_quantity: u.newQty,
-          manage_stock: true,
-          backorders: 'no',
-          stock_status: u.newQty > 0 ? 'instock' : 'outofstock',
+          manage_stock: false,
+          stock_status: u.newStatus,
         })),
       };
 

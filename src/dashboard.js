@@ -52,7 +52,7 @@ router.get('/', (req, res) => {
   </div>
   <table>
     <thead><tr>
-      <th>Time</th><th>Type</th><th>Site</th><th>SKU</th><th>Qty Change</th><th>Status</th><th>Error</th>
+      <th>Time</th><th>Type</th><th>Site</th><th>SKU</th><th>Status Change</th><th>Result</th><th>Error</th>
     </tr></thead>
     <tbody>${rows || '<tr><td colspan="7" style="text-align:center;padding:2rem">No sync records yet</td></tr>'}</tbody>
   </table>

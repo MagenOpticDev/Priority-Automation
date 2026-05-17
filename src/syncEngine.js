@@ -75,23 +75,23 @@ async function syncToSite(site, priorityItems, skus, runId, syncType) {
     const wooProduct = wooMap[item.sku];
     if (!wooProduct) continue;
 
-    const newQty = Math.max(0, item.availableQty - config.sync.safetyBuffer);
+    const newStatus = item.availableQty > 0 ? 'instock' : 'outofstock';
 
-    // Skip if quantity hasn't changed (avoid unnecessary API calls)
-    if (wooProduct.currentQty === newQty) continue;
+    // Skip if status hasn't changed (avoid unnecessary API calls)
+    if (wooProduct.currentStatus === newStatus) continue;
 
     updates.push({
       sku: item.sku,
       productId: wooProduct.id,
       variationId: wooProduct.variationId,
-      newQty,
+      newStatus,
     });
 
     logEntries.push({
       sku: item.sku,
       site: site.name,
-      old_qty: wooProduct.currentQty,
-      new_qty: newQty,
+      old_qty: wooProduct.currentStatus,
+      new_qty: newStatus,
       status: 'pending',
       error: null,
     });
