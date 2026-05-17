@@ -2,8 +2,12 @@ const express = require('express');
 const db = require('./db');
 const { runSync } = require('./syncEngine');
 const logger = require('./logger');
+const { dashboardRateLimit, dashboardAuth } = require('./security');
 
 const router = express.Router();
+
+router.use(dashboardRateLimit);
+router.use(dashboardAuth);
 
 // Simple HTML dashboard — no frontend framework needed
 router.get('/', (req, res) => {

@@ -1,26 +1,18 @@
 const express = require('express');
-const crypto = require('crypto');
-const config = require('./config');
 const logger = require('./logger');
 const { runSync } = require('./syncEngine');
+const { webhookRateLimit, ipWhitelist, verifyWooSignature } = require('./security');
 
 const router = express.Router();
 
-function verifyWooSignature(req) {
-  if (!config.server.webhookSecret) return true; // skip if not configured
-  const signature = req.headers['x-wc-webhook-signature'];
-  if (!signature) return false;
-  const hmac = crypto.createHmac('sha256', config.server.webhookSecret);
-  hmac.update(JSON.stringify(req.body));
-  const expected = hmac.digest('base64');
-  return crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
-}
+router.use(webhookRateLimit);
+router.use(ipWhitelist);
 
 // POST /webhook/order-created
 // WooCommerce sends this when a new order is placed on either site.
 router.post('/order-created', express.json(), async (req, res) => {
   if (!verifyWooSignature(req)) {
-    logger.warn('Webhook signature mismatch — rejecting');
+    logger.warn('Webhook signature mismatch — rejecting', { ip: req.ip });
     return res.status(401).json({ error: 'Invalid signature' });
   }
 

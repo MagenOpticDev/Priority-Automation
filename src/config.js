@@ -37,5 +37,10 @@ module.exports = {
   server: {
     port: parseInt(process.env.PORT ?? '3000', 10),
     webhookSecret: process.env.WEBHOOK_SECRET || '',
+    webhookAllowedIps: process.env.WEBHOOK_ALLOWED_IPS
+      ? process.env.WEBHOOK_ALLOWED_IPS.split(',').map((ip) => ip.trim()).filter(Boolean)
+      : [],
+    dashboardUser: process.env.DASHBOARD_USER || '',
+    dashboardPassword: process.env.DASHBOARD_PASSWORD || '',
   },
 };
